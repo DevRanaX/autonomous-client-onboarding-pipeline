@@ -1,0 +1,314 @@
+{
+  "name": "Client Onboarding System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Smart Client Onboarding & Welcome Pipeline",
+        "formDescription": "Welcome to our Client Onboarding Portal! 🚀 \n\nPlease take a few moments to fill out this quick form with your project details and requirements. Once submitted, our AI-powered system will instantly analyze your request, register your profile in our database, and trigger our team pipeline. You will receive an automated confirmation email with the next steps immediately. We are excited to collaborate with you and bring your vision to life! Thank you for choosing us as your growth partner.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name",
+              "placeholder": "Enter your Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "placeholder": "Enter Your Email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Name",
+              "placeholder": "Enter Your Company Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Required Services",
+              "placeholder": "Enter Your Required Services",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Industry",
+              "placeholder": "Tech , Ecommerce etc",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Starting Date",
+              "fieldType": "date",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -784,
+        -176
+      ],
+      "id": "38b82e3d-c5de-497b-8dd2-c8883a46dbbb",
+      "name": "On form submission",
+      "webhookId": "7c2a9ab3-3609-49d4-ac15-2b0ac91383be"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6f80f8c-6444-47cd-810d-57765accc454",
+              "name": "Full Name",
+              "value": "={{ $json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "2f959c7c-878a-40c7-8dc6-048ccf862c11",
+              "name": "Email",
+              "value": "={{ $json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "1c533749-2f07-46f8-9e9c-96f549bba115",
+              "name": "Company Name",
+              "value": "={{ $json['Company Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "9b0c4396-f2b7-46b3-9672-8c97e41e355a",
+              "name": "Required Services",
+              "value": "={{ $json['Required Services'] }}",
+              "type": "string"
+            },
+            {
+              "id": "7a46a377-2b36-43f5-a773-daf85ec90d23",
+              "name": "Industry",
+              "value": "={{ $json.Industry }}",
+              "type": "string"
+            },
+            {
+              "id": "8bce25da-0d1c-47d7-8472-6435815de6ab",
+              "name": "Starting Date",
+              "value": "={{ $json['Starting Date'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        -176
+      ],
+      "id": "f48fdad2-4f17-44db-8211-69499992b714",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Full Name'] }}\n{{ $json.Email }}\n{{ $json['Company Name'] }}\n{{ $json['Required Services'] }}\n{{ $json.Industry }}\n{{ $json['Starting Date'] }}\nSubject: 🚀 Welcome to the Future of Your Business, {{ $json[\"Full Name\"] }}!\n\nDear {{ $json[\"Full Name\"] }},\n\nFirst of all, thank you for choosing us as your growth and technology partner! We are absolutely thrilled to welcome {{ $json[\"Company Name\"] }} to our family.\n\nOur team has received your onboarding details, and we are already buzzing with ideas for your project. Here is a quick summary of what we have on record:\n- **Your Industry:** {{ $json[\"Industry\"] }}\n- **Requested Services:** {{ $json[\"Required Services\"] }}\n- **Target Launch/Start Date:** {{ $json[\"Starting Date\"] }}\n\n**What Happens Next?**\n1. **Discovery Session:** Our project managers are reviewing your requirements to align our best experts with your goals.\n2. **Strategy Call:** We will reach out within the next 24 hours to schedule our kick-off meeting.\n3. **Execution:** We begin transforming your ideas into reality on your preferred start date of {{ $json[\"Starting Date\"] }}.\n\nIf you have any immediate questions, feel free to reply directly to this email. We are excited to build something incredible together!\n\nWarmest regards,\nThe Onboarding Team",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -192,
+        -176
+      ],
+      "id": "d10ff35b-08f4-48f7-9fdb-7993ceed5ee6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        32
+      ],
+      "id": "e6f03969-5a4e-45da-8020-038890e52fc2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "0Z19j3CXRtQ2QCdx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "=🚀 Welcome to the Future of Your Business,{{ $('Edit Fields').item.json['Full Name'] }}!",
+        "emailType": "text",
+        "message": "=Subject: 🚀 Welcome to the Future of Your Business,{{ $('Edit Fields').item.json['Full Name'] }}!\nDear {{ $('Edit Fields').item.json['Full Name'] }},\n\nFirst of all, thank you for choosing us as your growth and technology partner! We are absolutely thrilled to welcome {{ $('Edit Fields').item.json['Company Name'] }} to our family.\n\nOur team has received your onboarding details, and we are already buzzing with ideas for your project. Here is a quick summary of what we have on record:\n- **Your Industry:** {{ $('Edit Fields').item.json.Industry }}\n- **Requested Services:** {{ $('Edit Fields').item.json['Required Services'] }}\n- **Target Launch/Start Date:** {{ $('Edit Fields').item.json['Starting Date'] }}\n\n**What Happens Next?**\n1. **Discovery Session:** Our project managers are reviewing your requirements to align our best experts with your goals.\n2. **Strategy Call:** We will reach out within the next 24 hours to schedule our kick-off meeting.\n3. **Execution:** We begin transforming your ideas into reality on your preferred start date of {{ $('Edit Fields').item.json['Starting Date'] }}.\n\nIf you have any immediate questions, feel free to reply directly to this email. We are excited to build something incredible together!\n\nWarmest regards,\nThe Onboarding Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        -176
+      ],
+      "id": "2fc2f333-f74f-469b-b87a-368479b60e09",
+      "name": "Send a message",
+      "webhookId": "e75dc11e-7551-433b-b78a-6e87270f81c5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TxSXj7TfydXGhQr5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Full Name'] }}\n{{ $json.Email }}\n{{ $json['Company Name'] }}\n{{ $json['Required Services'] }}\n{{ $json.Industry }}\n{{ $json['Starting Date'] }}\n\nSubject: 🚨 Alert: New Client Onboarded - {{ $json[\"Company Name\"] }} ({{ $json[\"Full Name\"] }})\n\nTeam,\n\nWe have a new client onboarded through the portal! Please review the details below and initiate the internal prep-work immediately.\n\n**Onboarding Details Ledger:**\n* **Client Name:** {{ $json[\"Full Name\"] }}\n* **Company Name:** {{ $json[\"Company Name\"] }}\n* **Client Email:** {{ $json[\"Email\"] }}\n* **Industry:** {{ $json[\"Industry\"] }}\n* **Required Services:** {{ $json[\"Required Services\"] }}\n* **Requested Start Date:** {{ $json[\"Starting Date\"] }}\n\n**Immediate Action Items:**\n1. Assign a Lead Project Manager to review the {{ $json[\"Required Services\"] }} requirements.\n2. Prepare the workspace/Slack channel for {{ $json[\"Company Name\"] }}.\n3. Draft the kickoff meeting agenda targeting the preferred start date of {{ $json[\"Starting Date\"] }}.\n\nBest,\nAutomated Onboarding Bot",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -416,
+        176
+      ],
+      "id": "2da58c94-6f0a-419c-87d5-dad42f0c6afc",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        384
+      ],
+      "id": "af0688e0-f5e8-41b5-a86d-be21f413c172",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "0Z19j3CXRtQ2QCdx",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "developerboy002@gmail.com",
+        "subject": "=🚨 Alert: New Client Onboarded - {{ $('Edit Fields').item.json.Email }} {{ $('Edit Fields').item.json['Full Name'] }}",
+        "message": "=Subject: 🚨 Alert: New Client Onboarded - {{ $('Edit Fields').item.json['Company Name'] }} {{ $('Edit Fields').item.json['Full Name'] }}\n\nTeam,\n\nWe have a new client onboarded through the portal! Please review the details below and initiate the internal prep-work immediately.\n\n**Onboarding Details Ledger:**\n* **Client Name:** {{ $('Edit Fields').item.json['Full Name'] }}\n* **Company Name:** {{ $('Edit Fields').item.json['Company Name'] }}\n* **Client Email:** {{ $('Edit Fields').item.json.Email }}\n* **Industry:** {{ $('Edit Fields').item.json.Industry }}\n* **Required Services:** {{ $('Edit Fields').item.json['Required Services'] }}\n* **Requested Start Date:** {{ $('Edit Fields').item.json['Starting Date'] }}\n\n**Immediate Action Items:**\n1. Assign a Lead Project Manager to review the {{ $('Edit Fields').item.json['Required Services'] }} requirements.\n2. Prepare the workspace/Slack channel for {{ $('Edit Fields').item.json['Company Name'] }}.\n3. Draft the kickoff meeting agenda targeting the preferred start date of {{ $('Edit Fields').item.json['Starting Date'] }}.\n\nBest,\nAutomated Onboarding Bot",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        144
+      ],
+      "id": "d503e0ae-90ef-48d4-899f-3e080b7b9c3f",
+      "name": "Send a message1",
+      "webhookId": "f2a92c48-e43e-4829-afb5-2cd39dba396c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "TxSXj7TfydXGhQr5",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "dca45c8d-8ac4-4fd2-b868-df31e1114dc5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0411cbd218bf28bf51e91e1427809da8e77d537e96aa8dcbc85359e8dfdb6ee7"
+  },
+  "nodeGroups": [],
+  "id": "5OTGcKlHvThe8eVB",
+  "tags": []
+}
